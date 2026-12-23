@@ -343,6 +343,22 @@ kbd{font:700 11.5px var(--mono);color:var(--mut);border:1.5px solid var(--line);
 .dnav .ghost{border-color:rgba(226,196,135,.6);color:#fff}
 .dnav .ghost:hover:not(:disabled){box-shadow:5px 6px 0 rgba(199,154,75,.55)}
 .dnav .keys{margin-inline:auto;font-family:var(--mono);color:#8FA1BC;font-size:13px;letter-spacing:.14em}
+
+/* ---------- botón llamativo de herramientas (tras el cuestionario) ---------- */
+.tools-cta{position:relative;overflow:hidden;display:flex;align-items:center;gap:clamp(14px,3vw,22px);width:100%;margin-top:28px;padding:clamp(16px,2.6vw,22px) clamp(18px,3.5vw,30px);border-radius:24px;border:2.5px solid var(--navy);background:linear-gradient(100deg,var(--goldsoft),var(--gold) 55%,var(--goldsoft));color:var(--navy);text-align:left;box-shadow:8px 10px 0 var(--navy);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.tools-cta:hover{transform:translateY(-4px) rotate(-.3deg);box-shadow:11px 14px 0 var(--navy)}
+.tools-cta:active{transform:scale(.99)}
+.tools-cta::after,.dnav .tools-deck::after{content:"";position:absolute;top:0;bottom:0;width:55%;left:-70%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:toolshine 3.2s var(--ease) infinite;pointer-events:none}
+@keyframes toolshine{0%,55%{left:-70%}85%,100%{left:125%}}
+.tools-cta .tc-ic{flex:none;width:58px;height:58px;border-radius:50%;background:var(--navy);color:var(--goldsoft);display:grid;place-items:center}
+.tools-cta .tc-ic svg{width:29px;height:29px}
+.tools-cta .tc-t{flex:1;font-family:var(--disp);font-weight:800;font-size:clamp(20px,6.4vw,44px);line-height:1;text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
+.tools-cta .tc-arr{flex:none;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--navy);display:grid;place-items:center;transition:transform .3s var(--ease),background .3s,color .3s}
+.tools-cta .tc-arr svg{width:24px;height:24px}
+.tools-cta:hover .tc-arr{transform:rotate(-38deg);background:var(--navy);color:var(--goldsoft)}
+.dnav .tools-deck{position:relative;overflow:hidden;background:linear-gradient(100deg,var(--goldsoft),var(--gold) 55%,var(--goldsoft));border:2.5px solid #fff;color:var(--navy);font-size:17.5px;padding-inline:34px;box-shadow:0 10px 26px -8px rgba(199,154,75,.85)}
+.dnav .tools-deck:hover{box-shadow:5px 6px 0 rgba(255,255,255,.85)}
+@media(max-width:560px){.tools-cta{gap:10px;padding-inline:14px}.tools-cta .tc-ic{width:40px;height:40px}.tools-cta .tc-ic svg{width:22px;height:22px}.tools-cta .tc-arr{width:38px;height:38px}.tools-cta .tc-arr svg{width:20px;height:20px}}
 @media(max-width:760px){
   .deck{gap:10px;padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .stage{border-radius:24px}
@@ -356,6 +372,8 @@ kbd{font:700 11.5px var(--mono);color:var(--mut);border:1.5px solid var(--line);
   .dnav .keys{display:none}
   .dnav .btn{flex:1;padding-inline:12px;font-size:15.5px}
   .dnav .btn:last-child{flex:1.5}
+  .dnav{flex-wrap:wrap}
+  .dnav .tools-deck{order:-1;flex:1 1 100%;font-size:17px}
   .chip{flex-basis:44%}
   .chip+.chip{border-left:0;padding-left:0}
 }
@@ -1009,6 +1027,7 @@ function deck(steps,minds){
     '<div class="stage" id="stage" tabindex="0" aria-label="Tu plan en diapositivas">'+sl+"</div>"+
     '<p class="sr" id="dLive" aria-live="polite"></p>'+
     '<div class="dnav"><button type="button" class="btn ghost" id="dExit">'+icon("x")+'Salir</button>'+
+    '<button type="button" class="btn tools-deck" data-go="herramientas">'+icon("wrench")+'Herramientas</button>'+
     '<span class="keys" aria-hidden="true">← →</span>'+
     '<button type="button" class="btn" id="dSkip">Saltar diapositiva'+icon("arrow")+"</button></div></div>";
 }
@@ -1141,6 +1160,7 @@ function toolCards(keys){
 function render(){
   $("#qBar").style.width="100%";
   var h="";
+  var toolsCta='<button type="button" class="tools-cta" data-go="herramientas"><span class="tc-ic">'+icon("wrench")+'</span><span class="tc-t">Herramientas</span><span class="tc-arr">'+icon("arrow")+"</span></button>";
   if(mode==="antes"){
     lastEvento=ans.evento||"";
     var p=planAntes(),mi=mindAntes(),cl=checklist();
@@ -1149,7 +1169,7 @@ function render(){
     }).join("\n\n");
     var tk=["fiestas",/Navidad/.test(ans.evento||"")?"navidad":"picoteo",/beber/.test(ans.alcohol||"")?"alcohol":"mente",
       varios()||/correr, pero|poco tiempo|No tendré/.test(ans.act||"")?"dosdias":"bascula"];
-    h='<p class="eyebrow">Antes · tu estrategia</p><h2 tabindex="-1">Así vas a llevar estos días.</h2>'+
+    h='<p class="eyebrow">Antes · tu estrategia</p><h2 tabindex="-1">Así vas a llevar estos días.</h2>'+toolsCta+
       chips([["Evento",ans.evento],["Duración",ans.dur],["Comidas especiales",ans.tipo]])+
       '<div class="blk"><h3>Tu plan paso a paso</h3>'+views(p,mi)+'</div><span id="afterDeck"></span>'+
       '<div class="blk" id="chkBlk"><h3>Tu checklist</h3><p class="sub" id="chkN"></p><div class="chkbar"><i id="chkFill"></i></div><div class="chk">'+
@@ -1162,7 +1182,7 @@ function render(){
     plain="MI VUELTA A LA RUTINA\n\n"+r.pasos.map(function(st){
       return st[0].toUpperCase()+"\n"+st[2].map(function(x){return "· "+x}).join("\n");
     }).join("\n\n");
-    h='<p class="eyebrow">Después · tu valoración</p><h2 tabindex="-1">Retoma tu plan desde la siguiente comida.</h2>'+
+    h='<p class="eyebrow">Después · tu valoración</p><h2 tabindex="-1">Retoma tu plan desde la siguiente comida.</h2>'+toolsCta+
       chips([["Comidas especiales",ans.comidas],
         ["Cantidades",lab(ans.cant,{saciedad:"Bien gestionadas","algo más":"Buen punto de partida",bastante:"A mejorar","pérdida":"Lo hablamos"})],
         ["Menús habituales",lab(ans.menus,{"prácticamente":"Mantenidos",algunas:"Mantenidos en parte",perdido:"Toca retomarlos"})],
